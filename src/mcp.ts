@@ -15,6 +15,8 @@ import { dirname, join } from 'node:path'
 import type { McpConnectionStatus, McpServerConfig, McpServerSummary } from './protocol.ts'
 
 /** Defaults for the mcp-client connection (per-call timeout + reconnect policy). */
+// Cordis 4.0.0-rc.12 moved root to a global symbol; older releases use ctx.root.
+const CORDIS_ROOT = Symbol.for('cordis.root')
 const TOOL_CALL_TIMEOUT_MS = 60_000
 const RECONNECT = { enabled: true, initialDelayMs: 500, maxDelayMs: 30_000, maxAttempts: 10 }
 
@@ -151,7 +153,8 @@ export class McpManager {
    * required `tools` service as inactive.
    */
   private startClient(config: mcpClient.Config): Fiber & PromiseLike<Fiber> {
-    return this.ctx.root.plugin(mcpClient, config) as Fiber & PromiseLike<Fiber>
+    const root = (this.ctx as Context & { [CORDIS_ROOT]?: Context })[CORDIS_ROOT] ?? this.ctx.root
+    return root.plugin(mcpClient, config) as Fiber & PromiseLike<Fiber>
   }
 
   private enqueue(task: () => Promise<void>): Promise<void> {
