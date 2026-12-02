@@ -146,11 +146,11 @@ export class ConversationIsolation {
       // Blacklist model: deny every tool of the blacklisted servers; an empty
       // blacklist injects everything (no-op, the default).
       const blocked = new Set(iso.selection.mcp ?? [])
-      // Read the HOST global schema surface (not the agent's restricted view) so
+      // Read the HOST global tool catalog (not the agent's restricted view) so
       // the deny set is computed against the full candidate universe and is
       // stable even after our own earlier restriction hid tools from the agent.
       const deny: string[] = []
-      for (const tool of this.ctx.tools.schemas()) {
+      for (const tool of this.ctx.tools.getAll()) {
         const match = MCP_TOOL.exec(tool.name)
         if (match !== null && blocked.has(match[1])) deny.push(tool.name)
       }

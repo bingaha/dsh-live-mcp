@@ -24,7 +24,7 @@ function createHarness(tools: MockTool[]) {
 
   const host = {
     tools: {
-      schemas: () => tools,
+      getAll: () => tools,
     },
   }
 
